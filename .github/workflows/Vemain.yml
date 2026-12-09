@@ -1,0 +1,43 @@
+name: Build SoDarvaja APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
+
+      - name: Unpack project
+        run: unzip -o sodarvaja-android.zip -d project
+
+      - name: Build APK
+        working-directory: project
+        run: gradle assembleDebug --no-daemon
+
+      - name: Name the APK
+        run: cp project/app/build/outputs/apk/debug/app-debug.apk SoDarvaja.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sodarvaja-v${{ github.run_number }}
+          name: સો દરવાજા v${{ github.run_number }}
+          files: SoDarvaja.apk
